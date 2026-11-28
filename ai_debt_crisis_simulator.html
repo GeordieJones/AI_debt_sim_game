@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-black">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FEDERAL ECONOMIC SIMULATOR v4.2 - AI CRISIS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Custom CRT & Retro Effects */
+    body {
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      background-color: #030a03;
+      color: #33ff33;
+      overflow-x: hidden;
+      word-spacing: normal;
+      letter-spacing: normal;
+    }
+
+    /* Ensure clean, unmistakable word spacing inside narrative logs */
+    .narrative-text {
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      word-spacing: 0.12em;
+      letter-spacing: 0.02em;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    /* Screen Scanlines & Glare */
+    .crt::before {
+      content: " ";
+      display: block;
+      position: absolute;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+      z-index: 20;
+      background-size: 100% 4px, 6px 100%;
+      pointer-events: none;
+    }
+
+    .crt::after {
+      content: " ";
+      display: block;
+      position: absolute;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: rgba(18, 16, 16, 0.1);
+      opacity: 0;
+      z-index: 20;
+      pointer-events: none;
+      animation: flicker 0.15s infinite;
+    }
+
+    @keyframes flicker {
+      0% { opacity: 0.27861; }
+      5% { opacity: 0.34869; }
+      10% { opacity: 0.2386; }
+      15% { opacity: 0.3886; }
+      20% { opacity: 0.1886; }
+      25% { opacity: 0.3286; }
+      30% { opacity: 0.2586; }
+      35% { opacity: 0.3786; }
+      40% { opacity: 0.2286; }
+      45% { opacity: 0.3986; }
+      50% { opacity: 0.2686; }
+      55% { opacity: 0.3386; }
+      60% { opacity: 0.2186; }
+      65% { opacity: 0.3786; }
+      70% { opacity: 0.1986; }
+      75% { opacity: 0.3586; }
+      80% { opacity: 0.2486; }
+      85% { opacity: 0.3886; }
+      90% { opacity: 0.2186; }
+      95% { opacity: 0.3186; }
+      100% { opacity: 0.27861; }
+    }
+
+    .glow-text {
+      text-shadow: 0 0 6px rgba(51, 255, 51, 0.7), 0 0 12px rgba(51, 255, 51, 0.4);
+    }
+    
+    .glow-amber {
+      color: #ffb000;
+      text-shadow: 0 0 6px rgba(255, 176, 0, 0.7), 0 0 12px rgba(255, 176, 0, 0.4);
+    }
+
+    .glow-red {
+      color: #ff3333;
+      text-shadow: 0 0 6px rgba(255, 51, 51, 0.7), 0 0 12px rgba(255, 51, 51, 0.4);
+    }
+
+    .crt-container {
+      box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.9), 0 0 20px rgba(51, 255, 51, 0.2);
+      border: 12px solid #1a241a;
+      border-radius: 20px;
+    }
+
+    /* Scrollbar Retro */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #051405;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1b4d1b;
+      border: 100px solid transparent;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #33ff33;
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col p-2 sm:p-6 crt relative select-none">
+
+  <!-- Main Cabinet Shell -->
+  <div class="crt-container flex-1 bg-[#020a02] flex flex-col max-w-6xl w-full mx-auto relative overflow-hidden p-4 sm:p-6 border-2 border-[#1c4d1c]">
+    
+    <!-- Top System Header -->
+    <header class="border-b-2 border-[#33ff33] pb-3 mb-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-widest glow-text flex items-center gap-2">
+            <span>[FED_ECON_SYS v4.8]</span>
+            <span class="text-xs sm:text-sm bg-[#33ff33] text-black px-1 font-bold animate-pulse">LIVE OPERATIONAL</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-[#22aa22]">EXECUTIVE OFFICE OF THE PRESIDENT • NATIONAL ECONOMIC COUNCIL</p>
+        </div>
+        
+        <!-- Utility Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="skipTextBtn" onclick="skipTypewriter()" class="hidden px-2 py-1 border border-[#33ff33] text-[#33ff33] text-xs hover:bg-[#33ff33] hover:text-black transition">
+            SKIP TEXT [>>]
+          </button>
+          <button id="soundToggle" onclick="toggleSound()" class="px-2 py-1 border border-[#33ff33] text-xs hover:bg-[#33ff33] hover:text-black transition">
+            SOUND: <span id="soundStatus">ON</span>
+          </button>
+          <button onclick="toggleMapModal()" class="px-2 py-1 border border-[#ffb000] text-[#ffb000] text-xs hover:bg-[#ffb000] hover:text-black transition flex items-center gap-1">
+            <span>[MAP TREE]</span>
+          </button>
+          <button onclick="resetGame()" class="px-2 py-1 border border-[#ff3333] text-[#ff3333] text-xs hover:bg-[#ff3333] hover:text-black transition">
+            REBOOT
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Economic Indicators Panel (Tailored to Essay Metrics) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 bg-[#051705] p-2 sm:p-3 border border-[#1b4d1b] text-sm sm:text-base">
+        <div class="flex flex-col">
+          <span class="text-xs text-[#22aa22]">S&P 500 / 401(k) INDEX</span>
+          <span id="statSp500" class="text-base sm:text-lg font-bold glow-text">5,840.00</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xs text-[#22aa22]">$1.5T DEBT CLIFF RISK</span>
+          <span id="statDebtCliff" class="text-base sm:text-lg font-bold glow-amber">89.0% (SEVERE)</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xs text-[#22aa22]">GPU COLLATERAL VALUE</span>
+          <span id="statGpuVal" class="text-base sm:text-lg font-bold glow-text">100% (PEAK)</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xs text-[#22aa22]">MAIN ST & GRID HEALTH</span>
+          <span id="statMainSt" class="text-base sm:text-lg font-bold glow-text">72%</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Game Terminal Viewport -->
+    <main class="flex-1 flex flex-col gap-4 overflow-hidden min-h-0">
+      
+      <!-- Narrative Console Text Output Area -->
+      <div id="terminalWindow" class="flex-1 bg-[#010601] border border-[#1b4d1b] p-4 sm:p-5 overflow-y-auto space-y-4 rounded text-sm sm:text-lg">
+        <!-- Log items injected here dynamically -->
+      </div>
+
+      <!-- Action Choice Panel -->
+      <div class="border-t-2 border-[#1b4d1b] pt-3 flex flex-col gap-2">
+        <div class="text-xs text-[#22aa22] tracking-widest uppercase mb-1 flex justify-between">
+          <span>>>> SELECT EXECUTIVE DIRECTIVE</span>
+          <span id="actIndicator" class="text-[#ffb000]">ACT I: THE $1.5T CLIFF</span>
+        </div>
+        <div id="choicesContainer" class="flex flex-col gap-2">
+          <!-- Choice buttons will render here -->
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer System Status -->
+    <footer class="mt-3 pt-2 border-t border-[#143314] flex justify-between text-xs text-[#22aa22]">
+      <span>NEC BRIEFING // REF: LIU-MIT / STEWART / JOHNSON / SZLEZAK</span>
+      <span id="scenarioCounter">UNLOCKED SCENARIOS: 0 / 9</span>
+    </footer>
+
+  </div>
+
+  <!-- Map / Scenario Tree Modal -->
+  <div id="mapModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+    <div class="bg-[#030e03] border-2 border-[#33ff33] rounded-lg p-6 max-w-4xl w-full max-h-[90vh] flex flex-col crt shadow-2xl">
+      <div class="flex justify-between items-center border-b border-[#33ff33] pb-2 mb-4">
+        <h2 class="text-xl sm:text-2xl font-bold glow-text">[DECISION MATRIX & 9 SCENARIO OUTCOMES]</h2>
+        <button onclick="toggleMapModal()" class="text-sm px-3 py-1 border border-[#ff3333] text-[#ff3333] hover:bg-[#ff3333] hover:text-black">CLOSE [X]</button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-[#22aa22] mb-4 narrative-text">
+        Explore how interest rates, accounting transparency laws, or unchecked circular financing resolve the $1.5 Trillion AI datacenter debt cliff across 9 distinct economic timelines.
+      </p>
+
+      <div class="flex-1 overflow-y-auto space-y-4 pr-2">
+        
+        <!-- Act 1 -->
+        <div class="border border-[#1b4d1b] p-3 rounded bg-[#010801]">
+          <h3 class="text-amber-400 font-bold mb-2">ACT I: THE THREE LEVERS OF INSTABILITY</h3>
+          <div class="p-2 border border-[#33ff33]/40 text-xs narrative-text">
+            <span class="text-white font-bold">CRISIS BRIEF:</span> $700B datacenter cost jump next year + $800B in 2027 ($1.5T cliff), circular GPU-backed vendor loans, "adjusted operating income" accounting, and the MIT vocabulary scaling limit.
+          </div>
+        </div>
+
+        <!-- Act 2 Paths -->
+        <div class="border border-[#1b4d1b] p-3 rounded bg-[#010801]">
+          <h3 class="text-amber-400 font-bold mb-2">ACT II: INITIAL POLICY INTERVENTIONS</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+            <div class="p-2 border border-green-800">
+              <span class="font-bold text-green-400">Path 1:</span> Emergency Rate Hikes (+300 bps) — Immediate crash & margin call on vendor loans.
+            </div>
+            <div class="p-2 border border-green-800">
+              <span class="font-bold text-green-400">Path 2:</span> Debt Caps & Accounting Ban — Outlaw "adjusted income" tricks & GPU collateral loops.
+            </div>
+            <div class="p-2 border border-green-800">
+              <span class="font-bold text-green-400">Path 3:</span> Laissez-Faire — Bet on the 1990s fiber-optic overbuild thesis.
+            </div>
+          </div>
+        </div>
+
+        <!-- Act 3 Endings Matrix -->
+        <div class="border border-[#1b4d1b] p-3 rounded bg-[#010801]">
+          <h3 class="text-amber-400 font-bold mb-2">ACT III: THE 9 DISTINCT SCENARIOS & ENDINGS</h3>
+          <div id="treeEndingsList" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ------------------------------------------------------------------------
+    // WEB AUDIO API SYSTEM (Chiptune Sounds)
+    // ------------------------------------------------------------------------
+    let soundEnabled = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new AudioCtx();
+      }
+    }
+
+    function playBeep(freq = 440, type = 'square', duration = 0.08, vol = 0.04) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playClick() { playBeep(800, 'square', 0.03, 0.04); }
+    function playTypeSound() { playBeep(1100 + Math.random() * 300, 'triangle', 0.012, 0.015); }
+    function playAlarm() { 
+      playBeep(300, 'sawtooth', 0.15, 0.07); 
+      setTimeout(() => playBeep(220, 'sawtooth', 0.2, 0.07), 160);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundStatus').innerText = soundEnabled ? 'ON' : 'OFF';
+      if (soundEnabled) playClick();
+    }
+
+    // ------------------------------------------------------------------------
+    // GAME NARRATIVE DATA & SCENARIOS TREE (Grounded in User Essay)
+    // ------------------------------------------------------------------------
+    
+    let gameState = {
+      sp500: 5840,
+      debtCliff: 89.0,
+      gpuVal: 100,
+      mainSt: 72,
+      currentId: 'act1_start',
+      unlockedEndings: new Set(JSON.parse(localStorage.getItem('ai_essay_game_unlocked') || '[]'))
+    };
+
+    // The 9 Endings definitions for visual tree tracking
+    const ENDINGS = [
+      { id: 'end_1_1', title: 'Scenario #1: 2008 Redux & S&P 500 Cascade', path: 'Hike Rates ➔ Let Vendor Loans Default' },
+      { id: 'end_1_2', title: 'Scenario #2: Federal Compute Nationalization', path: 'Hike Rates ➔ Bailout & Seize Datacenters' },
+      { id: 'end_1_3', title: 'Scenario #3: Lean Inference Reboot', path: 'Hike Rates ➔ Auction Cheap GPUs to Startups' },
+      { id: 'end_2_1', title: 'Scenario #4: Regulated Soft De-Leveraging', path: 'Debt Cap ➔ Enforce GAAP & Grid Limits' },
+      { id: 'end_2_2', title: 'Scenario #5: Stranded Datacenter Graveyard', path: 'Debt Cap ➔ Low-Compute Algorithm Shock' },
+      { id: 'end_2_3', title: 'Scenario #6: Offshore Token-Loan Contagion', path: 'Debt Cap ➔ Allow Foreign Chip Loopholes' },
+      { id: 'end_3_1', title: 'Scenario #7: The Fiber-Optic Soft Landing', path: 'Let It Run ➔ Pivot Datacenters to Energy/Inference' },
+      { id: 'end_3_2', title: 'Scenario #8: The $1.5T Margin Call Meltdown', path: 'Let It Run ➔ Refuse Bailout at 2027 Cliff' },
+      { id: 'end_3_3', title: 'Scenario #9: Grid Rationing & Stagflation', path: 'Let It Run ➔ Print Trillions to Save Chipmakers' }
+    ];
+
+    // Branching Tree Data Structure
+    const nodes = {
+
+      // ----------------------------------------------------------------------
+      // ACT I: THE THREE LEVERS OF INSTABILITY
+      // ----------------------------------------------------------------------
+      'act1_start': {
+        act: 'ACT I: THE $1.5 TRILLION DEBT CLIFF',
+        sp500: 5840, debtCliff: 89.0, gpuVal: 100, mainSt: 72,
+        text: `[NATIONAL ECONOMIC COUNCIL // TOP SECRET BRIEFING]\n\n` +
+              `Mr. Chair, three dangerous financial levers have pushed the U.S. economy to the brink of a 2008-style systemic crash:\n\n` +
+              `1. THE $1.5 TRILLION COST CLIFF: As datacenter contracts mature, fixed AI infrastructure costs will jump by $700 billion next year and over $800 billion in 2027—before counting power bills and the 2-year GPU obsolescence cycle.\n\n` +
+              `2. CIRCULAR FINANCING & CREATIVE ACCOUNTING: AI labs claim positive "adjusted operating income" by hiding real compute costs. Meanwhile, the dominant chipmaker acts as vendor, financier, investor, and guarantor—backing loans with its own future GPU supply and token inventory.\n\n` +
+              `3. THE MIT SCALING WALL: A landmark MIT study (Liu et al.) just proved that once LLM dimensions reach natural language vocabulary size, power-law scaling vanishes. Exponential growth is over.\n\n` +
+              `Because power utilities, construction, banking, and Americans' 401(k) retirement funds are heavily tied to the S&P 500's largest chipmakers, any sudden strain could trigger a nationwide recession. How do you intervene?`,
+        choices: [
+          {
+            label: "[1] Raise Interest Rates Immediately (+300 bps)",
+            desc: "Halt further debt accumulation right now, even though popping the circular loan bubble will trigger an immediate market crash.",
+            target: 'act2_rate_hike'
+          },
+          {
+            label: "[2] Enact Strict Corporate Debt Caps & Accounting Laws",
+            desc: "Pass emergency rules limiting how much debt companies can carry, banning 'adjusted operating income' tricks and GPU-backed circular loans.",
+            target: 'act2_debt_cap'
+          },
+          {
+            label: "[3] Let It Keep Going As It Has Been (Laissez-Faire)",
+            desc: "Trust advisors who argue this overbuild mirrors 1990s fiber-optic cables and railroads that eventually powered future breakthroughs.",
+            target: 'act2_laissez_faire'
+          }
+        ]
+      },
+
+      // ----------------------------------------------------------------------
+      // ACT II - BRANCH 1: EMERGENCY RATE HIKES
+      // ----------------------------------------------------------------------
+      'act2_rate_hike': {
+        act: 'ACT II: INSTANT MARGIN CALL',
+        sp500: 4120, debtCliff: 48.0, gpuVal: 42, mainSt: 49,
+        text: `[EMERGENCY MARKET FLASH: RATE HIKES TRIGGER MARGIN CALL]\n\n` +
+              `Hiking interest rates stops new debt cold, but triggers an immediate crash. Unable to refinance their $700B near-term obligations, major AI labs miss debt payments.\n\n` +
+              `Because those loans were backed by future GPU supply and token inventory, GPU resale prices plummet by 58%. The nation's largest chipmaker suddenly loses claims to its own hardware and has to write off billions in "vendor-backed" revenue.\n\n` +
+              `The S&P 500 plunges 29% in a week, wiping out trillions in everyday Americans' 401(k) retirement savings. Construction halts on dozens of half-built datacenters. What is your next move?`,
+        choices: [
+          {
+            label: "[1A] Refuse All Bailouts — Let Circular Loans Default",
+            desc: "Allow insolvent AI labs and vendor-backed credit facilities to collapse under pure free-market rules.",
+            target: 'end_1_1'
+          },
+          {
+            label: "[1B] Federal Bailout & Seize Stranded Datacenters",
+            desc: "Step in with Treasury funds to protect 401(k)s, taking public ownership of the power plants and datacenter shells.",
+            target: 'end_1_2'
+          },
+          {
+            label: "[1C] Fast-Track Bankruptcy Auctions for Small Startups",
+            desc: "Break up the vendor loan monopolies and auction off devalued GPUs at pennies on the dollar to lean software developers.",
+            target: 'end_1_3'
+          }
+        ]
+      },
+
+      // ----------------------------------------------------------------------
+      // ACT II - BRANCH 2: CORPORATE DEBT CAPS & TRANSPARENCY LAWS
+      // ----------------------------------------------------------------------
+      'act2_debt_cap': {
+        act: 'ACT II: THE ACCOUNTING RECKONING',
+        sp500: 5190, debtCliff: 54.0, gpuVal: 68, mainSt: 68,
+        text: `[CONGRESSIONAL & SEC ORDER: DEBT CAPS ENACTED]\n\n` +
+              `Your new law caps corporate debt-to-revenue ratios, outlaws circular vendor-backed chip financing, and forces AI labs to report true GAAP costs instead of "adjusted operating income."\n\n` +
+              `Investors are stunned to see massive hidden losses on balance sheets. Speculative datacenter expansion slows down before reaching the $800B 2027 cliff.\n\n` +
+              `However, executives warn that existing datacenters still cost billions in electricity and require GPU replacements every two years due to hardware degradation. Meanwhile, researchers announce a breakthrough reasoning method that needs far less compute. How do you respond?`,
+        choices: [
+          {
+            label: "[2A] Enforce Strict Domestic Winding-Down & Grid Rebates",
+            desc: "Hold the line on debt caps while helping power utilities transition excess datacenter power back to local communities.",
+            target: 'end_2_1'
+          },
+          {
+            label: "[2B] Subsidize Legacy Datacenters to Protect Construction Jobs",
+            desc: "Keep pouring federal funds into massive training clusters even though new low-compute algorithms make them obsolete.",
+            target: 'end_2_2'
+          },
+          {
+            label: "[2C] Allow Offshore Subsidiary Loopholes",
+            desc: "Quietly let chipmakers and AI firms move their circular token-backed loans to foreign shell companies to keep stock prices up.",
+            target: 'end_2_3'
+          }
+        ]
+      },
+
+      // ----------------------------------------------------------------------
+      // ACT II - BRANCH 3: LET IT KEEP GOING (FIBER-OPTIC THESIS)
+      // ----------------------------------------------------------------------
+      'act2_laissez_faire': {
+        act: 'ACT II: THE $1.5 TRILLION GAMBLE',
+        sp500: 6650, debtCliff: 98.5, gpuVal: 105, mainSt: 55,
+        text: `[YEAR 2027: THE COST CLIFF ARRIVES]\n\n` +
+              `Wall Street cheers your hands-off approach! Advisors cite the 1990s dot-com boom, arguing that overbuilding infrastructure—like fiber-optic cables and railroads—always seeds future revolutions.\n\n` +
+              `But unlike fiber-optic cables that sit underground with minimal upkeep, these gigawatt datacenters require billions in constant maintenance, electricity, and fresh GPUs every 24 months as chips degrade.\n\n` +
+              `Now it is 2027. Fixed costs have hit $1.5 trillion, the MIT vocabulary ceiling has stalled model revenue, and electricity bills are surging for ordinary families. A major AI lab just missed a $90B margin call. What do you do?`,
+        choices: [
+          {
+            label: "[3A] Convert Datacenters into Low-Cost Inference & Power Hubs",
+            desc: "Broker an industry restructuring that halts expensive training runs and repurposes power contracts for steady inference and grid storage.",
+            target: 'end_3_1'
+          },
+          {
+            label: "[3B] Let the Margin Call Cascade Unchecked",
+            desc: "Stand back as the $1.5T debt cliff collapses simultaneously across banking, construction, and the S&P 500.",
+            target: 'end_3_2'
+          },
+          {
+            label: "[3C] Print $2 Trillion to Guarantee All Vendor & GPU Loans",
+            desc: "Use emergency Federal Reserve money printing to absorb every dollar of circular tech debt and keep datacenters running.",
+            target: 'end_3_3'
+          }
+        ]
+      },
+
+      // ----------------------------------------------------------------------
+      // ACT III - THE 9 DISTINCT ENDINGS (Grounded in Essay Outcomes)
+      // ----------------------------------------------------------------------
+      
+      // Path 1 Endings
+      'end_1_1': {
+        act: 'OUTCOME // SCENARIO #1 OF 9',
+        sp500: 3250, debtCliff: 15.0, gpuVal: 18, mainSt: 31,
+        endingId: 'end_1_1',
+        title: 'Scenario #1: 2008 Redux & S&P 500 Cascade',
+        text: `[FINAL REPORT: SCENARIO 1 — 2008 REDUX & S&P 500 CASCADE]\n\n` +
+              `Without a backstop, the collapse of circular vendor financing mirrors the 2008 housing crash. Because the largest chipmakers made up a massive share of the S&P 500, millions of ordinary workers lose up to 40% of their 401(k) retirement funds.\n\n` +
+              `Regional banks holding datacenter construction loans freeze credit, and power utilities are stuck with stranded substations.\n\n` +
+              `ECONOMIC VERDICT: Popping the bubble early prevented an even bigger $1.5T cliff, but lack of guardrails triggered a painful Main Street recession.`
+      },
+      'end_1_2': {
+        act: 'OUTCOME // SCENARIO #2 OF 9',
+        sp500: 4890, debtCliff: 22.0, gpuVal: 55, mainSt: 66,
+        endingId: 'end_1_2',
+        title: 'Scenario #2: Federal Compute Nationalization',
+        text: `[FINAL REPORT: SCENARIO 2 — FEDERAL COMPUTE NATIONALIZATION]\n\n` +
+              `The Treasury steps in to prevent a 401(k) wipeout, acquiring defaulted datacenters and power contracts at steep discounts. Reckless shareholders are wiped out, while public retirement funds stabilize.\n\n` +
+              `The new U.S. Public Compute & Grid Authority shuts down wasteful LLM pre-training and opens the facilities to universities, medical researchers, and regional power grids.\n\n` +
+              `ECONOMIC VERDICT: A costly public intervention, but it turns speculative private debt into lasting national scientific infrastructure.`
+      },
+      'end_1_3': {
+        act: 'OUTCOME // SCENARIO #3 OF 9',
+        sp500: 4620, debtCliff: 12.0, gpuVal: 35, mainSt: 74,
+        endingId: 'end_1_3',
+        title: 'Scenario #3: Lean Inference Reboot',
+        text: `[FINAL REPORT: SCENARIO 3 — LEAN INFERENCE REBOOT]\n\n` +
+              `By breaking up circular vendor-backed loans and auctioning off devalued GPUs at clearance prices, you allow thousands of small businesses and startups to buy cheap compute without taking on crushing debt.\n\n` +
+              `Wall Street suffers a sharp one-year correction, but practical, profitable AI applications boom across healthcare, logistics, and manufacturing.\n\n` +
+              `ECONOMIC VERDICT: Creative destruction works—eliminating fake accounting and circular debt unlocks sustainable real-world productivity.`
+      },
+
+      // Path 2 Endings
+      'end_2_1': {
+        act: 'OUTCOME // SCENARIO #4 OF 9',
+        sp500: 5580, debtCliff: 18.0, gpuVal: 72, mainSt: 84,
+        endingId: 'end_2_1',
+        title: 'Scenario #4: Regulated Soft De-Leveraging',
+        text: `[FINAL REPORT: SCENARIO 4 — REGULATED SOFT DE-LEVERAGING]\n\n` +
+              `Banning "adjusted operating income" tricks and capping corporate debt forces Silicon Valley to live within its actual revenue before the $800B 2027 cost cliff hits.\n\n` +
+              `Overbuilt datacenter power contracts are smoothly transferred back to local residential grids, lowering electricity bills for everyday families while protecting S&P 500 retirement accounts from a sudden crash.\n\n` +
+              `ECONOMIC VERDICT: OPTIMAL OUTCOME — Early transparency and debt limits defused all three economic levers before systemic contagion struck.`
+      },
+      'end_2_2': {
+        act: 'OUTCOME // SCENARIO #5 OF 9',
+        sp500: 4950, debtCliff: 64.0, gpuVal: 25, mainSt: 52,
+        endingId: 'end_2_2',
+        title: 'Scenario #5: Stranded Datacenter Graveyard',
+        text: `[FINAL REPORT: SCENARIO 5 — STRANDED DATACENTER GRAVEYARD]\n\n` +
+              `Just as the MIT study warned, new reasoning breakthroughs eliminate the need for massive compute clusters—creating a lose-lose trap for subsidized megaprojects.\n\n` +
+              `Taxpayers are left funding billions in ongoing maintenance and 2-year GPU replacement cycles for facilities nobody needs, draining federal budgets while construction slows.\n\n` +
+              `ECONOMIC VERDICT: Unlike 1990s fiber-optic cables that required little maintenance, high-upkeep datacenters become permanent public money sinks.`
+      },
+      'end_2_3': {
+        act: 'OUTCOME // SCENARIO #6 OF 9',
+        sp500: 4100, debtCliff: 79.0, gpuVal: 30, mainSt: 41,
+        endingId: 'end_2_3',
+        title: 'Scenario #6: Offshore Token-Loan Contagion',
+        text: `[FINAL REPORT: SCENARIO 6 — OFFSHORE TOKEN-LOAN CONTAGION]\n\n` +
+              `By looking the other way on foreign shell subsidiaries, you allowed chipmakers to keep issuing loans backed by future chip supply and token inventory outside U.S. oversight.\n\n` +
+              `When GPU prices finally drop due to the MIT scaling limit, those offshore shadow banks implode—dragging U.S. banks and retirement funds into a global financial crisis anyway.\n\n` +
+              `ECONOMIC VERDICT: Half-measures in financial regulation only delayed and globalized the circular financing collapse.`
+      },
+
+      // Path 3 Endings
+      'end_3_1': {
+        act: 'OUTCOME // SCENARIO #7 OF 9',
+        sp500: 5920, debtCliff: 34.0, gpuVal: 60, mainSt: 76,
+        endingId: 'end_3_1',
+        title: 'Scenario #7: The Fiber-Optic Soft Landing',
+        text: `[FINAL REPORT: SCENARIO 7 — THE FIBER-OPTIC SOFT LANDING]\n\n` +
+              `Partially validating the dot-com thesis, the storage facilities and electrical substations built during the boom prove valuable once training runs are scaled back.\n\n` +
+              `Tech giants write down their bad GPU loans gradually while pivoting surviving facilities toward low-power inference and clean grid storage, sparing everyday Americans from a 2008-style crash.\n\n` +
+              `ECONOMIC VERDICT: A narrow escape—the physical power infrastructure outlives the speculative hype, though investors endure years of flat returns.`
+      },
+      'end_3_2': {
+        act: 'OUTCOME // SCENARIO #8 OF 9',
+        sp500: 2890, debtCliff: 99.0, gpuVal: 12, mainSt: 22,
+        endingId: 'end_3_2',
+        title: 'Scenario #8: The $1.5T Margin Call Meltdown',
+        text: `[FINAL REPORT: SCENARIO 8 — THE $1.5T MARGIN CALL MELTDOWN]\n\n` +
+              `Leaving all three levers unchecked produces the exact multi-sector collapse warned about by economists. Unlike past crashes confined to one sector, AI debt was woven into power, construction, banking, and the S&P 500.\n\n` +
+              `As GPU prices crash, circular loans wipe out chipmaker profits, devastate 401(k) accounts, and trigger a severe multi-year depression.\n\n` +
+              `ECONOMIC VERDICT: CATASTROPHIC FAILURE — Ignoring the $1.5T cost cliff and MIT scaling limits turned a tech bubble into a nationwide economic disaster.`
+      },
+      'end_3_3': {
+        act: 'OUTCOME // SCENARIO #9 OF 9',
+        sp500: 5400, debtCliff: 85.0, gpuVal: 45, mainSt: 28,
+        endingId: 'end_3_3',
+        title: 'Scenario #9: Grid Rationing & Stagflation',
+        text: `[FINAL REPORT: SCENARIO 9 — GRID RATIONING & STAGFLATION]\n\n` +
+              `Printing $2 trillion saves Wall Street's S&P 500 index on paper, but floods the economy with inflation while keeping power-hungry datacenters running at full blast.\n\n` +
+              `Everyday Americans face soaring grocery prices, rolling electrical brownouts, and higher utility bills—all to subsidize continuous 2-year GPU upgrades that yield zero new AI breakthroughs.\n\n` +
+              `ECONOMIC VERDICT: Bailing out circular corporate debt at the expense of Main Street creates entrenched stagflation and energy poverty.`
+      }
+
+    };
+
+    // ------------------------------------------------------------------------
+    // RENDER & GAME LOGIC ENGINE (With Fixed Spacing & Typewriter Controls)
+    // ------------------------------------------------------------------------
+
+    let typeTimer = null;
+    let currentFullText = '';
+    let currentContentEl = null;
+    let currentNodeObj = null;
+
+    function updateStats(sp500, debtCliff, gpuVal, mainSt) {
+      document.getElementById('statSp500').innerText = sp500.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      
+      const cliffEl = document.getElementById('statDebtCliff');
+      cliffEl.innerText = debtCliff.toFixed(1) + '% ' + (debtCliff > 75 ? '(CRITICAL)' : debtCliff > 45 ? '(ELEVATED)' : '(CONTAINED)');
+      cliffEl.className = 'text-base sm:text-lg font-bold ' + (debtCliff > 75 ? 'glow-red' : debtCliff > 45 ? 'glow-amber' : 'glow-text');
+
+      const gpuEl = document.getElementById('statGpuVal');
+      gpuEl.innerText = gpuVal + '% ' + (gpuVal < 40 ? '(COLLAPSED)' : gpuVal < 75 ? '(DEPRECIATING)' : '(STABLE)');
+      gpuEl.className = 'text-base sm:text-lg font-bold ' + (gpuVal < 40 ? 'glow-red' : gpuVal < 75 ? 'glow-amber' : 'glow-text');
+
+      const mainEl = document.getElementById('statMainSt');
+      mainEl.innerText = mainSt + '%';
+      mainEl.className = 'text-base sm:text-lg font-bold ' + (mainSt < 40 ? 'glow-red' : mainSt < 65 ? 'glow-amber' : 'glow-text');
+    }
+
+    function skipTypewriter() {
+      if (typeTimer) {
+        clearTimeout(typeTimer);
+        typeTimer = null;
+      }
+      if (currentContentEl && currentFullText) {
+        currentContentEl.textContent = currentFullText;
+      }
+      document.getElementById('skipTextBtn').classList.add('hidden');
+      const termWindow = document.getElementById('terminalWindow');
+      termWindow.scrollTop = termWindow.scrollHeight;
+      if (currentNodeObj) {
+        renderChoices(currentNodeObj);
+      }
+    }
+
+    function renderNode(nodeKey) {
+      if (typeTimer) {
+        clearTimeout(typeTimer);
+        typeTimer = null;
+      }
+
+      const node = nodes[nodeKey];
+      if (!node) return;
+
+      currentNodeObj = node;
+      gameState.currentId = nodeKey;
+      updateStats(node.sp500, node.debtCliff, node.gpuVal, node.mainSt);
+
+      document.getElementById('actIndicator').innerText = node.act;
+
+      // Check if this is an ending node
+      if (node.endingId) {
+        gameState.unlockedEndings.add(node.endingId);
+        localStorage.setItem('ai_essay_game_unlocked', JSON.stringify([...gameState.unlockedEndings]));
+        updateUnlockedCount();
+        playAlarm();
+      }
+
+      // Append narrative block to window
+      const termWindow = document.getElementById('terminalWindow');
+      
+      const logBlock = document.createElement('div');
+      logBlock.className = "border-l-2 border-[#33ff33] pl-3 sm:pl-4 py-2 my-2 bg-[#020e02]";
+      
+      const headerText = document.createElement('div');
+      headerText.className = "text-xs text-[#ffb000] font-bold tracking-wider mb-2";
+      headerText.textContent = `>>> DISPATCH RECORD: ${node.act}`;
+      logBlock.appendChild(headerText);
+
+      const contentText = document.createElement('div');
+      contentText.className = "narrative-text text-[#33ff33]";
+      logBlock.appendChild(contentText);
+
+      termWindow.appendChild(logBlock);
+      termWindow.scrollTop = termWindow.scrollHeight;
+
+      // Typewriter Effect using textContent so spaces & newlines never collapse
+      let charIdx = 0;
+      currentFullText = node.text;
+      currentContentEl = contentText;
+      
+      const choicesContainer = document.getElementById('choicesContainer');
+      choicesContainer.innerHTML = ''; // clear choices while typing
+      document.getElementById('skipTextBtn').classList.remove('hidden');
+
+      function typeChar() {
+        if (charIdx < currentFullText.length) {
+          // Append in clean 2-character chunks for snappy reading and intact spacing
+          const nextSlice = currentFullText.slice(charIdx, charIdx + 2);
+          contentText.textContent += nextSlice;
+          charIdx += 2;
+          if (charIdx % 6 === 0) playTypeSound();
+          termWindow.scrollTop = termWindow.scrollHeight;
+          typeTimer = setTimeout(typeChar, 12);
+        } else {
+          typeTimer = null;
+          document.getElementById('skipTextBtn').classList.add('hidden');
+          renderChoices(node);
+        }
+      }
+
+      typeChar();
+    }
+
+    function renderChoices(node) {
+      const choicesContainer = document.getElementById('choicesContainer');
+      choicesContainer.innerHTML = '';
+
+      if (node.choices && node.choices.length > 0) {
+        node.choices.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.className = "text-left p-3 border border-[#33ff33] bg-[#031403] hover:bg-[#33ff33] hover:text-black transition flex flex-col gap-1 group rounded";
+          btn.onclick = () => {
+            playClick();
+            renderNode(c.target);
+          };
+
+          btn.innerHTML = `
+            <span class="font-bold text-sm sm:text-base group-hover:underline text-amber-400 group-hover:text-black narrative-text">${c.label}</span>
+            <span class="text-xs sm:text-sm text-[#22aa22] group-hover:text-black narrative-text">${c.desc}</span>
+          `;
+          choicesContainer.appendChild(btn);
+        });
+      } else {
+        // Ending state - Provide Restart Button
+        const restartBtn = document.createElement('button');
+        restartBtn.className = "w-full p-3 border-2 border-[#ffb000] text-[#ffb000] bg-[#140e00] hover:bg-[#ffb000] hover:text-black transition font-bold text-center tracking-widest uppercase rounded";
+        restartBtn.textContent = "SIMULATION CONCLUDED — REBOOT TERMINAL TO EXPLORE OTHER PATHS";
+        restartBtn.onclick = () => {
+          playClick();
+          resetGame();
+        };
+        choicesContainer.appendChild(restartBtn);
+      }
+    }
+
+    function resetGame() {
+      if (typeTimer) {
+        clearTimeout(typeTimer);
+        typeTimer = null;
+      }
+      document.getElementById('terminalWindow').innerHTML = '';
+      renderNode('act1_start');
+    }
+
+    function updateUnlockedCount() {
+      document.getElementById('scenarioCounter').textContent = `UNLOCKED SCENARIOS: ${gameState.unlockedEndings.size} / 9`;
+      renderModalTree();
+    }
+
+    function toggleMapModal() {
+      playClick();
+      const modal = document.getElementById('mapModal');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        renderModalTree();
+      }
+    }
+
+    function renderModalTree() {
+      const listEl = document.getElementById('treeEndingsList');
+      listEl.innerHTML = '';
+
+      ENDINGS.forEach(ending => {
+        const isUnlocked = gameState.unlockedEndings.has(ending.id);
+        const card = document.createElement('div');
+        card.className = `p-2 border rounded ${isUnlocked ? 'border-amber-400 bg-[#0a1a0a]' : 'border-gray-800 bg-black/40 opacity-60'}`;
+        card.innerHTML = `
+          <div class="font-bold ${isUnlocked ? 'text-amber-400' : 'text-gray-500'}">
+            ${isUnlocked ? '✓ ' : '🔒 '}${ending.title}
+          </div>
+          <div class="text-[10px] text-gray-400 mt-1">Path: ${ending.path}</div>
+          <div class="text-[10px] ${isUnlocked ? 'text-green-400 font-semibold' : 'text-gray-600'} mt-1">
+            Status: ${isUnlocked ? 'UNLOCKED' : 'LOCKED'}
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // INITIALIZATION
+    // ------------------------------------------------------------------------
+    window.onload = function() {
+      updateUnlockedCount();
+      renderNode('act1_start');
+    };
+  </script>
+</body>
+</html>
