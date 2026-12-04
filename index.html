@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-black">
+<html lang="en" class="bg-black">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -33,7 +33,7 @@
     .crt::before {
       content: " ";
       display: block;
-      position: absolute;
+      position: fixed;
       top: 0; left: 0; bottom: 0; right: 0;
       background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
       z-index: 20;
@@ -44,7 +44,7 @@
     .crt::after {
       content: " ";
       display: block;
-      position: absolute;
+      position: fixed;
       top: 0; left: 0; bottom: 0; right: 0;
       background: rgba(18, 16, 16, 0.1);
       opacity: 0;
@@ -106,20 +106,19 @@
     }
     ::-webkit-scrollbar-thumb {
       background: #1b4d1b;
-      border: 100px solid transparent;
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #33ff33;
     }
   </style>
 </head>
-<body class="h-full flex flex-col p-2 sm:p-6 crt relative select-none">
+<body class="min-h-screen flex flex-col p-2 sm:p-6 crt relative select-none">
 
   <!-- Main Cabinet Shell -->
-  <div class="crt-container flex-1 bg-[#020a02] flex flex-col max-w-6xl w-full mx-auto relative overflow-hidden p-4 sm:p-6 border-2 border-[#1c4d1c]">
+  <div class="crt-container flex-1 bg-[#020a02] flex flex-col max-w-6xl w-full mx-auto relative p-4 sm:p-6 border-2 border-[#1c4d1c]">
     
     <!-- Top System Header -->
-    <header class="border-b-2 border-[#33ff33] pb-3 mb-4">
+    <header class="border-b-2 border-[#33ff33] pb-3 mb-4 shrink-0">
       <div class="flex flex-wrap justify-between items-center gap-2">
         <div>
           <h1 class="text-2xl sm:text-3xl font-bold tracking-widest glow-text flex items-center gap-2">
@@ -166,15 +165,15 @@
     </header>
 
     <!-- Main Game Terminal Viewport -->
-    <main class="flex-1 flex flex-col gap-4 overflow-hidden min-h-0">
+    <main class="flex-1 flex flex-col gap-4">
       
       <!-- Narrative Console Text Output Area -->
-      <div id="terminalWindow" class="flex-1 bg-[#010601] border border-[#1b4d1b] p-4 sm:p-5 overflow-y-auto space-y-4 rounded text-sm sm:text-lg">
+      <div id="terminalWindow" class="flex-1 min-h-[260px] max-h-[52vh] bg-[#010601] border border-[#1b4d1b] p-4 sm:p-5 overflow-y-auto space-y-4 rounded text-sm sm:text-lg">
         <!-- Log items injected here dynamically -->
       </div>
 
       <!-- Action Choice Panel -->
-      <div class="border-t-2 border-[#1b4d1b] pt-3 flex flex-col gap-2">
+      <div class="border-t-2 border-[#1b4d1b] pt-3 flex flex-col gap-2 shrink-0">
         <div class="text-xs text-[#22aa22] tracking-widest uppercase mb-1 flex justify-between">
           <span>>>> SELECT EXECUTIVE DIRECTIVE</span>
           <span id="actIndicator" class="text-[#ffb000]">ACT I: THE $1.5T CLIFF</span>
@@ -187,7 +186,7 @@
     </main>
 
     <!-- Footer System Status -->
-    <footer class="mt-3 pt-2 border-t border-[#143314] flex justify-between text-xs text-[#22aa22]">
+    <footer class="mt-4 pt-2 border-t border-[#143314] flex justify-between text-xs text-[#22aa22] shrink-0">
       <span>NEC BRIEFING // REF: LIU-MIT / STEWART / JOHNSON / SZLEZAK</span>
       <span id="scenarioCounter">UNLOCKED SCENARIOS: 0 / 9</span>
     </footer>
